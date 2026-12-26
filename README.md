@@ -1,24 +1,29 @@
 # macOS dotfiles
 
-这台 Mac 的三份配置由同一个 Git 仓库管理。日常修改生效后，在 `~/.dotfiles` 查看差异并提交。
+在 Apple Silicon Mac 上统一管理终端、编辑器和快捷键面板。
 
-| 文件 | 用途 |
-| --- | --- |
-| [`.zshrc`](.zshrc) | Zsh 启动配置、自动建议和语法高亮 |
-| [`.config/starship.toml`](.config/starship.toml) | Starship 提示符 |
-| [`.config/nvim/`](.config/nvim/) | AstroNvim 配置和插件版本锁 |
+## 新机安装
 
-## 在新 Mac 上使用
+先安装 [Homebrew](https://brew.sh/) 并配置 GitHub SSH 访问，然后运行以下命令。
 
-当前 Zsh 配置使用 Apple Silicon 的 Homebrew 路径 `/opt/homebrew`。先安装依赖，备份并移走三个目标位置已有的文件或目录，再创建符号链接。
-
-```zsh
-brew install neovim starship zsh-autosuggestions zsh-syntax-highlighting
+```bash
 git clone git@github.com:hexWars/dotfiles.git ~/.dotfiles
-mkdir -p ~/.config
-ln -s ~/.dotfiles/.zshrc ~/.zshrc
-ln -s ~/.dotfiles/.config/starship.toml ~/.config/starship.toml
-ln -s ~/.dotfiles/.config/nvim ~/.config/nvim
+bash ~/.dotfiles/setup.sh
 ```
 
-打开新终端，运行 `nvim`。首次启动需要联网下载插件。不要在链接生效期间移动或删除 `~/.dotfiles`。提交前请检查差异，避免把密钥或令牌写入配置。
+脚本用 Brewfile 补齐依赖，跳过已安装软件的升级。它将冲突的文件、目录和旧链接移到用户主目录下独立的 `.dotfiles-backup.*` 目录，保留原来的相对路径，然后创建符号链接并初始化 Neovim 插件。重复运行时会跳过正确的链接。仅恢复链接可运行 `bash ~/.dotfiles/setup.sh --links-only`。
+
+重新打开终端。首次启动 Hammerspoon 时，在系统设置的「隐私与安全性 → 辅助功能」中授权。首次加载脚本会设置登录自启、关闭自动检查更新并隐藏 Dock 和菜单栏图标。Neovim 首次启动后可用 `:Mason` 检查语言工具安装情况。
+
+## 配置清单
+
+| 路径 | 用途 |
+| --- | --- |
+| [.zprofile](.zprofile) | 初始化 /opt/homebrew 环境 |
+| [.zshrc](.zshrc) | Starship、自动建议和语法高亮 |
+| [starship.toml](.config/starship.toml) | 提示符 |
+| [nvim](.config/nvim/) | AstroNvim 和插件版本锁 |
+| [config.ghostty](.config/ghostty/config.ghostty) | TokyoNight、JetBrainsMono Nerd Font Mono、字号和边距 |
+| [init.lua](.hammerspoon/init.lua) | 轻按一次 ⌘，松开后 0.4 秒内再按住 0.35 秒，显示当前应用快捷键。轻按 Shift 翻页，松开 ⌘ 关闭 |
+
+日常修改后在 `~/.dotfiles` 运行 `git diff` 检查差异。不要提交密钥或令牌。链接生效期间请保留仓库目录。恢复旧配置时，先确认目标仍是指向本仓库的符号链接，再移除该链接，将备份中的对应文件或目录移回原处。

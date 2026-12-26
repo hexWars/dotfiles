@@ -1,0 +1,7 @@
+.DS_Store
+.env
+.env.*
+.ssh/
+.zsh_history
+*.swp
+Brewfile.lock.json
